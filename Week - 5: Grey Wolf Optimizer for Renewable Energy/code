@@ -1,0 +1,55 @@
+# Grey Wolf Optimizer for Renewable Energy Optimization
+
+import numpy as np
+
+def fitness(x):
+    voltage, current = x
+    power = voltage * current
+    return -power
+
+wolves = 20
+iterations = 100
+
+lower = np.array([0.0, 0.0])
+upper = np.array([50.0, 10.0])
+
+positions = np.random.uniform(lower, upper, (wolves, 2))
+
+for t in range(iterations):
+    fitness_values = np.array([fitness(w) for w in positions])
+    ranked = np.argsort(fitness_values)
+
+    alpha = positions[ranked[0]].copy()
+    beta = positions[ranked[1]].copy()
+    delta = positions[ranked[2]].copy()
+
+    a = 2 - 2 * t / iterations
+
+    for i in range(wolves):
+        for leader in [alpha, beta, delta]:
+            A = 2 * a * np.random.rand(2) - a
+            C = 2 * np.random.rand(2)
+
+            D = abs(C * leader - positions[i])
+            X = leader - A * D
+
+            if leader is alpha:
+                X1 = X
+            elif leader is beta:
+                X2 = X
+            else:
+                X3 = X
+
+        positions[i] = (X1 + X2 + X3) / 3
+        positions[i] = np.clip(positions[i], lower, upper)
+
+voltage, current = alpha
+power = voltage * current
+
+print("Name: Monisha S")
+print ("USN: 1BM24CS174\n")
+
+print("Optimal Voltage:", round(voltage, 2), "V")
+print("Optimal Current:", round(current, 2), "A")
+print("Optimal Power:", round(power, 2), "W")
+
