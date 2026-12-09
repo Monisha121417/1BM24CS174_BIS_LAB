@@ -1,0 +1,60 @@
+# Cuckoo Search
+
+import random
+import math
+
+graph = {
+    'A': {'B': 4, 'C': 2},
+    'B': {'C': 1, 'D': 5},
+    'C': {'D': 8, 'E': 10},
+    'D': {'E': 2, 'F': 6},
+    'E': {'F': 3},
+    'F': {}
+}
+
+N, Pa, iterations = 20, 0.25, 50
+
+def route():
+    path = ['A']
+    while path[-1] != 'F':
+        choices = [x for x in graph[path[-1]] if x not in path]
+        if not choices:
+            return route()
+        path.append(random.choice(choices))
+    return path
+
+def fitness(p):
+    return sum(graph[p[i]][p[i+1]] for i in range(len(p)-1))
+
+def levy():
+    beta = 1.5
+    sigma = (math.gamma(1+beta)*math.sin(math.pi*beta/2) /
+             (math.gamma((1+beta)/2)*beta*2**((beta-1)/2)))**(1/beta)
+    u, v = random.gauss(0, sigma), random.gauss(0, 1)
+    return u / (abs(v)**(1/beta) + 1e-10)
+
+nests = [route() for _ in range(N)]
+best = min(nests, key=fitness)
+
+for _ in range(iterations):
+    for i in range(N):
+        if levy() > 0:
+            new = route()
+            j = random.randrange(N)
+            if fitness(new) < fitness(nests[j]):
+                nests[j] = new
+
+    nests.sort(key=fitness)
+
+    for i in range(int(Pa*N)):
+        nests[-(i+1)] = route()
+
+    current = min(nests, key=fitness)
+    if fitness(current) < fitness(best):
+        best = current
+
+print("Name: Monisha S")
+print ("USN: 1BM24CS174\n")
+
+print("Best Route:", " -> ".join(best))
+print("Minimum Cost:", fitness(best))
