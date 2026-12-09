@@ -1,0 +1,44 @@
+# Distance-cost Optimization using Particle Swarm Optimization Algorithm
+
+import random
+
+def cost(x, y):
+    return x**2 + y**2 + 10*x + 20*y
+
+n = 10
+w = 0.5
+c1 = 1.5
+c2 = 1.5
+
+p = [[random.uniform(0, 10), random.uniform(0, 10)]
+     for _ in range(n)]
+v = [[random.uniform(-1, 1), random.uniform(-1, 1)]
+     for _ in range(n)]
+
+pb = [i[:] for i in p]
+gb = min(pb, key=lambda a: cost(a[0], a[1]))[:]
+
+for _ in range(100):
+    for i in range(n):
+        for j in range(2):
+            r1 = random.random()
+            r2 = random.random()
+
+            v[i][j] = (w * v[i][j]
+                       + c1 * r1 * (pb[i][j] - p[i][j])
+                       + c2 * r2 * (gb[j] - p[i][j]))
+
+            p[i][j] += v[i][j]
+            p[i][j] = max(0, min(10, p[i][j]))
+
+        if cost(*p[i]) < cost(*pb[i]):
+            pb[i] = p[i][:]
+
+        if cost(*pb[i]) < cost(*gb):
+            gb = pb[i][:]
+
+print("Name: Monisha S")
+print ("USN: 1BM24CS174\n")
+
+print("Best dimensions:", [round(x, 4) for x in gb])
+print("Minimum cost:", round(cost(*gb), 4))
